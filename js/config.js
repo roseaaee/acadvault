@@ -7,6 +7,6 @@
  * See README.md for the 10-minute setup.
  */
 export const CONFIG = {
-    GOOGLE_CLIENT_ID: '',
+    GOOGLE_CLIENT_ID: '840644809525-i1c6tktg6cuqqjrj6h63j0o1s7eps13o.apps.googleusercontent.com',
     APP_NAME: 'AcadVault',
 };

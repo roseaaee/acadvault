@@ -2,7 +2,7 @@
  * AcadVault — service worker: makes the app open offline.
  * Bump VERSION whenever you change any app file so phones get the update.
  */
-const VERSION = 'acadvault-v1';
+const VERSION = 'acadvault-v2';
 const SHELL = [
     './', 'index.html', 'manifest.webmanifest', 'css/app.css',
     'js/app.js', 'js/config.js', 'js/db.js', 'js/drive.js', 'js/forms.js', 'js/model.js', 'js/seed.js', 'js/ui.js', 'js/views.js', 'js/course.js',

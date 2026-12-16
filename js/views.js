@@ -233,7 +233,7 @@ export function classes(q) {
         `<a href="#/classes?term=${t.id}" class="chip${t.id === (term && term.id) ? ' on' : ''}" style="${t.id === (term && term.id) ? 'background:var(--brand);color:#fff' : ''}">${esc(lvl.replace(' Year', ' yr'))} · ${t.semester.slice(0, 3)} sem${t.status === 'current' ? ' ●' : ''}</a>`).join('')).join('')}</div>
     ${term ? `<div class="card pad mb-16 flex wrap between">
         <div><h2 style="font-size:18px">${esc(M.termLabel(term, true))} ${term.status === 'current' ? badge('Current', 'b-green') : term.status === 'upcoming' ? badge('Upcoming', 'b-indigo') : badge('Past')}</h2>
-        <p class="small muted">${courses.length} subjects · ${units} units</p></div>
+        <p class="small muted">${courses.length} subjects · ${units} units · <button type="button" class="link" data-act="gwa" data-id="${term.id}">${term.gwa ? 'GWA <b>' + esc(term.gwa) + '</b>' + (term.gwaNote ? ' · ' + esc(term.gwaNote) : '') : '+ Add GWA'}</button></p></div>
         <div class="flex wrap">${formBtn('termForm', term, 'Edit term', 'btn btn-o btn-sm')}${formBtn('courseForm', { termId: term.id }, '+ Subject', 'btn btn-p btn-sm')}</div></div>
     <div class="grid sm-g2 lg-g3">${courses.map((c) => {
         const todo = count('activities', c.id, (a) => !DONE_ACTS.includes(a.status) && a.status !== 'Missed');
@@ -263,11 +263,13 @@ export function grades() {
     <div class="stack-lg">${Object.entries(levels).map(([lvl, ts]) => `<section><h2 style="font-size:18px;margin-bottom:10px">${esc(lvl)}</h2><div class="grid lg-g2">
         ${ts.map((t) => { const cs = M.coursesOf(t.id); return `<div class="card" style="overflow:hidden">
             <div class="flex between" style="padding:12px 14px;background:#f8fafc;border-bottom:1px solid var(--line-2)"><b class="small">${esc(t.semester)} <span class="muted" style="font-weight:400">· AY ${esc(t.academicYear)}</span></b>
-            ${t.status === 'current' ? badge('Current', 'b-green') : t.status === 'upcoming' ? badge('Upcoming', 'b-indigo') : ''}</div>
+            <span class="flex" style="gap:6px">${t.gwa ? badge('GWA ' + t.gwa, gradeClass(t.gwa)) : ''}${t.status === 'current' ? badge('Current', 'b-green') : t.status === 'upcoming' ? badge('Upcoming', 'b-indigo') : ''}</span></div>
             <table class="tbl"><thead><tr><th>Subject</th><th class="center">Units</th><th class="center">Mid</th><th class="right">Final</th></tr></thead><tbody>
             ${cs.map((c) => `<tr class="click" data-act="grade" data-id="${c.id}"><td><b><span class="dot" style="background:${c.color}"></span> ${esc(c.code)}</b><br><span class="xs muted">${esc(c.title)}${c.remarks ? ' · <i>' + esc(c.remarks) + '</i>' : ''}</span></td>
                 <td class="center">${c.units}</td><td class="center muted">${esc(c.midterm || '—')}</td><td class="right"><span class="gbadge ${gradeClass(c.final)}">${esc(c.final || '—')}</span></td></tr>`).join('')}
-            </tbody><tfoot><tr><td class="xs bold muted">Total</td><td class="center bold">${cs.reduce((n, c) => n + (+c.units || 0), 0)}</td><td></td><td></td></tr></tfoot></table></div>`; }).join('')}
+            </tbody><tfoot><tr><td class="xs bold muted">Total</td><td class="center bold">${cs.reduce((n, c) => n + (+c.units || 0), 0)}</td><td></td><td></td></tr>
+            <tr class="click" data-act="gwa" data-id="${t.id}" title="Record GWA"><td class="small bold">GWA${t.gwaNote ? ' <span class="xs muted" style="font-weight:400">· ' + esc(t.gwaNote) + '</span>' : ''}</td><td></td><td></td>
+                <td class="right">${t.gwa ? `<span class="gbadge ${gradeClass(t.gwa)}">${esc(t.gwa)}</span>` : '<span class="xs link">+ Add</span>'}</td></tr></tfoot></table></div>`; }).join('')}
     </div></section>`).join('')}</div>`;
 }
 

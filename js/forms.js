@@ -294,6 +294,27 @@ function academicYears(extra) {
     return list.sort();
 }
 
+function cleanGwa(g) {
+    g = String(g || '').trim();
+    if (!g) return '';
+    if (isNaN(+g)) throw new Error('Enter your GWA as a number, like 1.45.');
+    if (+g < 1 || +g > 5) throw new Error('GWA should be from 1.00 to 5.00.');
+    return g.includes('.') && g.split('.')[1].length > 2 ? g : (+g).toFixed(2);
+}
+
+export function gwaForm(term) {
+    formModal('GWA · ' + term.semester + ' ' + term.academicYear, `
+        <p class="small muted">Type the GWA shown on your portal or grade slip. AcadVault doesn't calculate it.</p>
+        ${field('GWA', `<input name="gwa" class="input" maxlength="8" inputmode="decimal" placeholder="e.g. 1.45" value="${esc(term.gwa || '')}" autofocus>`)}
+        ${field('Remarks <span class="muted">(optional)</span>', `<input name="gwaNote" class="input" maxlength="120" placeholder="Dean's Lister, President's Lister…" value="${esc(term.gwaNote || '')}">`)}
+        ${actions()}`, {
+        async onSubmit(d) {
+            await db.save('terms', { id: term.id, gwa: cleanGwa(d.gwa), gwaNote: d.gwaNote.trim() });
+            toast('GWA saved');
+        },
+    });
+}
+
 export function termForm(rec = {}) {
     const t = { semester: '1st Semester', status: 'upcoming', ...rec };
     formModal(t.id ? 'Edit term' : 'Add term', `
@@ -303,6 +324,7 @@ export function termForm(rec = {}) {
             ${field('Year level', `<select name="yearLevel" class="input"><option value="">—</option>${options(YEAR_LEVELS, t.yearLevel)}</select>`)}
             ${field('Status', `<select name="status" class="input">${options(['current', 'upcoming', 'past'], t.status, { current: 'Current', upcoming: 'Upcoming', past: 'Past' })}</select>`)}
             ${field('Total units', `<input type="number" name="totalUnits" class="input" step="0.5" min="0" value="${esc(t.totalUnits ?? '')}">`)}
+            ${field('GWA <span class="muted">(optional)</span>', `<input name="gwa" class="input" maxlength="8" inputmode="decimal" placeholder="e.g. 1.45" value="${esc(t.gwa || '')}">`)}
         </div>
         <p class="hint">Marking a term Current moves the previous current term to Past.</p>
         ${actions(t.id, 'Delete this term…')}`, {
@@ -310,7 +332,7 @@ export function termForm(rec = {}) {
             const dup = db.where('terms', (x) => x.academicYear === d.academicYear && x.semester === d.semester && x.id !== t.id)[0];
             if (dup) throw new Error('You already have that term.');
             if (d.status === 'current') for (const x of db.where('terms', (x) => x.status === 'current' && x.id !== t.id)) await db.save('terms', { ...x, status: 'past' });
-            const saved = await db.save('terms', { ...(t.id ? { id: t.id } : {}), academicYear: d.academicYear, semester: d.semester, yearLevel: d.yearLevel, status: d.status, totalUnits: +d.totalUnits || 0 });
+            const saved = await db.save('terms', { ...(t.id ? { id: t.id } : {}), academicYear: d.academicYear, semester: d.semester, yearLevel: d.yearLevel, status: d.status, totalUnits: +d.totalUnits || 0, gwa: cleanGwa(d.gwa) });
             location.hash = '#/classes?term=' + saved.id;
         },
         async onDelete() {

@@ -183,6 +183,7 @@ document.addEventListener('click', async (e) => {
             return;
         }
         case 'grade': { const c = db.get('courses', id); if (c) F.gradeForm(c); return; }
+        case 'gwa': { const t = db.get('terms', id); if (t) F.gwaForm(t); return; }
         case 'drive-view': localStorage.setItem('av_view', localStorage.getItem('av_view') === 'list' ? 'grid' : 'list'); render({ keepScroll: true }); return;
         case 'sync-now': syncTap(); return;
         case 'drive-connect': {
